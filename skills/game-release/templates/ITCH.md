@@ -65,6 +65,12 @@ Graphics, Code, Sound). Suggested wording, to adjust to your own:
 ## Before going public
 
 - [ ] `npm run check` green on the commit being released
+- [ ] Every bundled asset not made for this game (fonts, sounds, images, a base mesh)
+      has its licence read in the file itself, not on the site that offered it, and
+      written down in the README: permissive only for a game that is sold (CC0, CC-BY
+      with credit, MIT, BSD, Apache, zlib, OFL); no GPL, no non-commercial. An outside
+      report found AGPL lines inside files a site listed as CC0.
+- [ ] The AI disclosure below matches what is generated in this build, not an earlier one
 - [ ] `node tools/pre-public.mjs --zip=release/{{SLUG}}-web.zip` clean (the zip in an itch-style frame, storage blocked and allowed; copy checks)
 - [ ] `node tools/update-check.mjs` clean (a new deploy reaches someone who already has the app)
 - [ ] Every number in the description confirmed against the build (pre-public lists them)

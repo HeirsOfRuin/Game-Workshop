@@ -329,3 +329,32 @@ Buttons queue an intent; the engine later decides; nothing reports the outcome.
   on an unmerged branch for five weeks while `main` of Civ-City was a one-line README.
 - **Fix:** write ideas to `Game-Workshop/docs/game-backlog.md` immediately; `.gitignore` scratch
   patterns (`*.tmp.ts`); record in the backlog which branch holds a build.
+
+### F39. The always-read set grows until sessions start full
+- Colony of Adalia, Middle Sea and Dinosaurs each told every session to read the
+  whole SPEC, KILLGATE and DESIGN first: 102 KB, 117 KB and 96 KB (measured
+  2026-12-01), about 25,000 to 30,000 tokens before any work. Most of it was
+  history: superseded rounds, settled measurements. Nineteen of twenty repos had
+  no status file, so each session rebuilt "what was I doing" from git logs; the
+  SPECs held almost no rejections, so a rejected idea could come back as new.
+  An outside report says the same: a handover file of about 40,000 tokens had
+  every session reading about icons before touching combat, and helpers told to
+  "read the whole handover first" ran out of room and came back with nothing.
+- **Detector:** the byte count of everything CLAUDE.md says to read first.
+- **Fix:** split each long doc into what is in force (read every session) and an
+  archive (read when the work touches it), moved verbatim. A status file of the
+  last ten items, pruned in every commit. A Rejected table in the SPEC. A helper's
+  brief carries the facts it needs instead of a reading list.
+
+### F40. A check that is green without checking
+- Imperator's `npm run check` ran neither the bundle check nor the phone smoke
+  test, and passed (the scaffold's audit found it). An outside report:
+  a release check "passed" for nine versions while the build could not start,
+  because the packaged program died before printing its verdict and still exited
+  with success. `size-check.mjs`, on its first forced-fail run (2026-12-01),
+  passed a file over a lowered limit because the warning threshold was still the
+  default; the test that lowered the limit caught it.
+- **Detector:** every check prints a verdict line whether it passes or fails;
+  read that line, not the exit code. Prove a new check by making it fail once.
+- **Fix:** a check that finds nothing to check fails (size-check fails on zero
+  files; the smoke test fails if the clock did not advance, F11).

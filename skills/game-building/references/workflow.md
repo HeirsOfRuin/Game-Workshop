@@ -68,8 +68,9 @@ The pattern from CF, TL and VK playtest fixes:
    disagreement. The fix differs for each (only the first is an engine change).
 4. **Fix the class, not the instance** (sweep for siblings: KA's continuity sweep
    found 47 more after one report).
-5. **Measure the balance impact by A/B** on the same seeds (`git stash`, run, pop,
-   run). Disclose it; do not quietly tune it away. CF: "the old number was propped
+5. **Measure the balance impact by A/B** on the same seeds (copy the changed
+   files aside, restore the old ones, run; put the change back, run). Not `git
+   stash`: it takes any other session's uncommitted work with it. Disclose it; do not quietly tune it away. CF: "the old number was propped
    up by animals a shortfall claimed to sell but didn't."
 6. **Regression test** for the reported case (TL puts the user's club in a play-off
    and ends the season).
@@ -100,6 +101,20 @@ The pattern from CF, TL and VK playtest fixes:
 - **Scratch scripts** are named `tools/_*.mjs` or `*.tmp.*`, which the scaffold's
   `.gitignore` keeps out of commits (Vikingr committed three, Knight of Adalia two).
 - **Commit at each green step** with the measured numbers in the message.
+- **Keep the always-read set small (F39).** CLAUDE.md is the hard rules and
+  pointers; `docs/STATUS.md` is the last ten things done and what waits on the
+  author, pruned every commit; the SPEC holds the decisions in force and the
+  Rejected table. Superseded rounds and long measurement history go to
+  `docs/archive/`, verbatim, read only when the work touches them.
+- **One game, one job per session.** Every reply re-reads the whole conversation,
+  so a long session costs more each turn and drifts. Before closing, write down
+  what matters: new decisions in the SPEC, lessons in CLAUDE.md, the state in STATUS.
+- **Briefing a helper agent:** give it the rules and facts it needs, a notes file to
+  keep as it goes, and "report even if you did not finish". "Read the big files
+  first" fills its context before it starts. Review what it returns.
+- **Prompts from the author** work best with five parts: what is wrong or wanted,
+  where it was seen, what done looks like, what not to touch, how to prove it.
+  Ask for the missing part rather than guess it.
 
 ## Documents and their templates
 
@@ -135,6 +150,13 @@ build plan with exit criteria per phase; "Decisions already made" table.
 After each phase: what exists (with counts), measurements (tables with run
 counts), what the instruments found and fixed, known gaps carried forward. "Where
 the build differs from the plan above, this section wins."
+
+### Rejected (in the SPEC, newest first)
+```
+| 2026-11-24 | <the idea> | "<the author's words>" | <why, in a line> |
+```
+Read before suggesting anything. Without it every new session proposes the same
+idea again.
 
 ### Decisions log (top of the log = newest)
 ```

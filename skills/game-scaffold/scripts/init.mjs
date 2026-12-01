@@ -73,6 +73,9 @@ const COMMON_DOCS = [
   ['common/docs/DESIGN.md', 'docs/DESIGN.md', 'game'],
   ['common/docs/FRAME-template.md', 'docs/FRAME-template.md', 'infra'],
   ['common/docs/FRAME-PLAYTEST-template.md', 'docs/FRAME-PLAYTEST-template.md', 'infra'],
+  ['common/docs/STATUS.md', 'docs/STATUS.md', 'infra'],
+  ['common/CLAUDE.md', 'CLAUDE.md', 'game'],
+  ['common/tools/size-check.mjs', 'tools/size-check.mjs', 'infra'],
   ['common/.github/workflows/pages.yml', '.github/workflows/pages.yml', 'infra'],
   ['common/tools/browser.mjs', 'tools/browser.mjs', 'infra'],
   ['common/tools/make-icons.mjs', 'tools/make-icons.mjs', 'infra'],
@@ -335,6 +338,7 @@ async function audit() {
     const sw = await readFile(swCandidates[swPath], 'utf8');
     if (!sw.includes('__BUILD_ID__')) report.push(`!! ${relative(dir, swCandidates[swPath])} has a hand-named cache (no __BUILD_ID__): returning players miss updates unless someone remembers to bump it. Re-run with --upgrade if it is an old kit copy, else replace it with the template and stamp the build.`);
   }
+  if (!(await exists(join(dir, 'CLAUDE.md')))) report.push('!! no CLAUDE.md: a session starts knowing nothing about this game. Write one from game-scaffold/templates/common/CLAUDE.md: short, the hard rules, pointers to docs/');
   if (/fonts\.googleapis\.com/.test(html)) report.push('fonts load from Google: offline the game loses its typography and the privacy line must name it. Self-host them (Vikingr bundles @fontsource).');
   const pkgPath = join(dir, 'package.json');
   if (await exists(pkgPath)) {
@@ -344,6 +348,7 @@ async function audit() {
     else {
       if (!/smoke/.test(check)) report.push('npm run check does not run the phone smoke test (tools/smoke.mjs): add it');
       if (!/check-bundle|pwa/.test(check)) report.push('npm run check does not check the installable build (tools/check-bundle.mjs): add it after the build');
+      if (!/size-check/.test(check)) report.push('npm run check does not run tools/size-check.mjs (fails a source file over 3,000 lines): add it');
     }
   }
   const gi = join(dir, '.gitignore');

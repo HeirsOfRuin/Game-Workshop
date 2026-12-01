@@ -53,3 +53,16 @@ Newest first. Quote the author; give the numbers with their run counts.
 | Date | Decision |
 |---|---|
 | {{DATE}} | Spec drafted. |
+
+## Rejected (do not re-propose)
+Ideas the author turned down, with their words and the reason. Every session
+reads this before suggesting anything: without it, a new session cheerfully
+proposes the same thing again. Newest first.
+
+| Date | Rejected | The author | Why |
+|---|---|---|---|
+
+<!-- When this file passes about 25 KB, move superseded decisions and long
+     measurement detail to docs/archive/SPEC-history.md, verbatim, and leave a
+     one-line pointer. The SPEC is read every session; the archive only when
+     the work touches it. -->

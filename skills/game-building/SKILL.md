@@ -49,8 +49,11 @@ Each one cost at least two builds a round trip. F-numbers point into `references
    ranks and ages from tokens, the dead stay dead. Checked by a tool, not a read-through. (F6-F9)
 9. **Saves are contracts.** Versioned key and payload, a migration chain, a fixture from
    every shipped version, a text export. Never rename a storage key.
-10. **Write it down.** Spec, a frame per feature, a decisions log with the author's words and
-    the measured numbers, the backlog for every idea. Chat does not survive the session. (F38)
+10. **Write it down, and keep what is read every session short.** Spec, a frame per feature,
+    a decisions log with the author's words and the measured numbers, a Rejected list, a
+    status file, the backlog for every idea. Chat does not survive the session. What every
+    session reads (CLAUDE.md, STATUS.md, the SPEC) stays small; history goes to an archive
+    read only when the work touches it. (F38, F39)
 
 ## Workflow
 
@@ -96,8 +99,18 @@ Pick the shape (game-scaffold `references/architecture.md`):
 
 ## Checklists
 
+**Starting a session**
+- [ ] Read `CLAUDE.md`, `docs/STATUS.md`, the SPEC's decisions in force and its Rejected list.
+- [ ] One game and one job per session; a helper's brief carries the facts it needs, never
+      "read the big files first". (F39)
+- [ ] Playtest notes come as a numbered list: do them one at a time, report on each by number.
+
 **Before every commit**
-- [ ] `npm run check` passes; numbers in the message carry run counts and the noise floor.
+- [ ] `npm run check` passes, read by its verdict line, not only its exit code (F40); numbers
+      in the message carry run counts and the noise floor.
+- [ ] `docs/STATUS.md` updated in the same commit: what was done added, what is no longer true deleted.
+- [ ] Files staged by name; only what was asked is in the diff (a fault seen in passing goes
+      in STATUS.md as an open item).
 - [ ] Every scripted edit asserted its match count (game-scaffold `scripts/replace_once.py`). (F32)
 - [ ] No scratch files staged (`tools/_*`, `*.tmp.*` are gitignored; use those names).
 
@@ -130,7 +143,9 @@ Pick the shape (game-scaffold `references/architecture.md`):
    **design disagreement**. Only the first is an engine change.
 3. Fix the class: sweep for siblings (one continuity report led to 47 more).
 4. A/B the balance impact on the same seeds. Disclose it; do not quietly tune it back.
-5. Add the regression test for the reported path.
+5. Add the regression test for the reported path. It must fail on the old code: copy the
+   fix aside, restore the old file, run it, put the fix back. Never `git stash` (it takes
+   other sessions' work too). A test that cannot fail on the old code has not found the bug.
 6. Say plainly what you could not reproduce, and what would help.
 7. Log the author's words and the verdict in the decisions log.
 

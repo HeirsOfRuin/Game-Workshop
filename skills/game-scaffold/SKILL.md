@@ -29,13 +29,19 @@ git init && git add -A && git commit -m "Scaffold The Workshop"
 | **C** Vite + Preact + TS + YAML + Zod | a narrative game (scenes, prose); then load `game-narrative` | content compile, typecheck, build + stamp, tests, 200-story bot, site check, smoke |
 | **A** one `index.html` | small and needed today | site build + stamp, site check, smoke |
 
+Shape A's templates (`templates/shape-A/`) were never committed: `--shape=A`
+fails until they are. Found 2026-12-01; use B for a small game meanwhile.
+
 What you get (shape B): a placeholder game that is a real game (24 turns,
 three actions, a ledger, a win and a loss) so every instrument has something to
-prove; `docs/SPEC.md`, `DESIGN.md`, `FRAME-template.md`,
-`FRAME-PLAYTEST-template.md`; `sim/` with the game-measure kit and an adapter;
+prove; `CLAUDE.md` (the short handover every session reads: how the author
+works, the hard rules, pointers into `docs/`), `docs/SPEC.md` (with a
+Rejected table), `STATUS.md` (the last ten things done, what waits on the
+author), `DESIGN.md`, `FRAME-template.md`, `FRAME-PLAYTEST-template.md`; `sim/` with the game-measure kit and an adapter;
 `test/` with invariants, the save contract and a v1 fixture; `tools/` with
 bundle, check-bundle, smoke, make-icons, stamp, browser, contact-sheet (repeated
-visuals side by side at true size: look at it). Replace the placeholder
+visuals side by side at true size: look at it), size-check (fails a source file
+over 3,000 lines, names any within 500 of it; first in `npm run check`). Replace the placeholder
 from `src/data/` and `src/engine/turn.js` outward; keep the facade
 (`newGame`, `advance`, `view`) and the conventions the tools rely on
 (`[data-act]`, `[data-action]`, `[data-tab]`, `.hud .turn`), or adapt the
@@ -52,8 +58,10 @@ node <skill>/scripts/init.mjs --fill --upgrade --dir=../Imperator-of-Rome --repo
 Adds only missing infrastructure (never the placeholder game, never overwrites),
 upgrades files that are recognisably copies of an older kit, and audits:
 manifest `id` and maskable icon (fixed), hand-named service-worker caches,
-Google Fonts, `check` without smoke or a build check, `.gitignore` scratch
-patterns (fixed), missing save fixtures. Read its "to look at" list, act on it,
+Google Fonts, `check` without smoke, a build check or size-check, no
+`CLAUDE.md`, `.gitignore` scratch patterns (fixed), missing save fixtures. It
+lays `docs/STATUS.md` and `tools/size-check.mjs` if missing. Proven on a copy
+of The Lists (2026-12-01): it added both and flagged the missing CLAUDE.md. Read its "to look at" list, act on it,
 `npm run check`, review `git diff`, commit. Proven on Imperator: it filled
 exactly the gaps the review listed and the game's own tests and smoke passed.
 

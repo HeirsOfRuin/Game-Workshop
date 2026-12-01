@@ -70,6 +70,8 @@ colour), `devlog.md`, `press.config.mjs`, `android/` (Capacitor config, workflow
 - `docs/` holds documents, `dist/` the build, `release/` the uploads. Only `docs/` is committed.
 - Never hand-edit a cache name. If `stamp` fails, the build is wrong.
 - Numbers in the copy come from the code or a measured run, never from memory.
+- Each bought or borrowed asset's licence is read in the file itself and listed in
+  the README; the AI disclosure is kept true as assets are replaced (`ITCH.md`).
 - A tool that warns is asking a person to look: the press sheet, the numbers list.
 - Fix a tool here and run `setup.mjs --upgrade` in each game, never edit a game's copy of it.
 

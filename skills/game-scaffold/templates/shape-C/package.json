@@ -14,7 +14,8 @@
     "smoke": "node tools/smoke.mjs dist",
     "check-bundle": "node tools/check-bundle.mjs",
     "icons": "node tools/make-icons.mjs",
-    "check": "npm run build && vitest run && tsx tools/bot.ts --runs 200 && node tools/check-bundle.mjs && node tools/smoke.mjs dist"
+    "size": "node tools/size-check.mjs src tools",
+    "check": "node tools/size-check.mjs src tools && npm run build && vitest run && tsx tools/bot.ts --runs 200 && node tools/check-bundle.mjs && node tools/smoke.mjs dist"
   },
   "devDependencies": {
     "@preact/preset-vite": "^2.10.6",
