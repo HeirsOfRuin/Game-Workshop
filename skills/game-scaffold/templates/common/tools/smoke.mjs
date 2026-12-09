@@ -33,6 +33,13 @@ import { mkdir } from 'node:fs/promises';
 if (import.meta.url === `file://${process.argv[1]}`) {
   const SHOTS = process.env.SHOTS || 'out/shots';
   await mkdir(SHOTS, { recursive: true });
+  // A screenshot taken the instant a tap lands catches any page transition half done: Martial and
+  // Victorious's first fade-in left every smoke shot washed out at a third of its contrast
+  // (2026-12-09). Wait for running animations and transitions to finish (at most 1.5 s).
+  const settle = (page) => page.evaluate(() => Promise.race([
+    Promise.all(document.getAnimations().map((a) => a.finished.catch(() => {}))),
+    new Promise((r) => setTimeout(r, 1500)),
+  ]));
   const ck = checker();
   const { check } = ck;
   const { url, close } = await serve(process.argv[2] || '{{SMOKE_DIR}}');
@@ -40,6 +47,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const flush = (step) => { const e = [...new Set(errors.splice(0))]; check(`no errors: ${step}`, !e.length, e.slice(0, 4).join(' | ')); };
 
   await page.goto(url, { waitUntil: 'networkidle' });
+  await settle(page);
   await page.screenshot({ path: `${SHOTS}/0-title.png` });
   flush('load');
   check('title: no horizontal scroll', (await overflow(page)) <= 1);
@@ -55,6 +63,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     if (await page.locator('[data-act="new"]').count()) break;
   }
   check(`played ${turns} turns through the UI`, turns > 0);
+  await settle(page);
   await page.screenshot({ path: `${SHOTS}/1-played.png` });
   flush('turns');
 
@@ -66,6 +75,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     check(`tab ${t}: no horizontal scroll`, (await overflow(page)) <= 1);
     const raw = text.match(/\{[a-z_.]+\}|\bundefined\b|\bNaN\b|\[object Object\]/g);
     check(`tab ${t}: no raw tokens`, !raw, raw ? raw.slice(0, 3).join(' ') : '');
+    await settle(page);
     await page.screenshot({ path: `${SHOTS}/tab-${t.replace(/\W+/g, '')}.png` });
   }
   flush('tabs');
