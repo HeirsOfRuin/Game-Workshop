@@ -42,6 +42,7 @@ process.
   its own rules → hold soil and water until the system survives a drought or fire unaided.
   Kill-gate question: does each kind of ruin demand a different first move, or is there one
   recipe (grass, shrub, tree) that solves every map? Nearest existing game: Terra Nil (2023).
+  Spec written 2026-12-19, awaiting approval: `docs/regrowth-spec.md`.
 
 ## 3. The design filter
 
