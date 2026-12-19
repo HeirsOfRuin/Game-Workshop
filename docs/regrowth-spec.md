@@ -1,8 +1,8 @@
 # Regrowth: one-page spec
 
-Working title. Stage 1 of the game-building workflow. Written 2026-12-19,
-**awaiting the author's approval.** It moves into the game's own repo when one is
-made. Nothing is built.
+Stage 1 of the game-building workflow. Written and approved 2026-12-19; the kill
+gate is Stage 2 (`prototypes/regrowth/`). Both move into the game's own repo when
+one is made.
 
 The author, on the map: "it's not a pixel tile map. It should be sections of the
 larger [map] that shows a gradient of land ... Trees can add shade and soil
@@ -180,16 +180,16 @@ cannot really be failed. Here there are no machines, only weather and life: a
 succession simulation, sections modelled on real ruins, soil that can be lost for
 good, and a Trial that can be failed.
 
-## Open for the author
+## Decisions
 
-1. **Turn length.** One season (about 60 turns a section) or one year with two
-   decisions (about 30)? Recommendation: one season, because the seasons are where
-   the decisions differ.
-2. **Win target** for a reasonable player on a section.
-3. **Human-scale fixes.** Can nature lime the Barrens, as Sudbury's regreening
-   did? Recommendation: no. Nature's answers only: tolerant pioneers and slow
-   leaching. That makes the Barrens the slow, hard section.
-4. **The name.**
+| Date | Decision |
+|---|---|
+| 2026-12-19 | **Approved; turns are seasons; no human fixes; the name is Regrowth.** The author: "Season turns, no liming, then run the kill gate. I like the name." So the Barrens are answered by tolerant pioneers and slow leaching only. |
+
+## Still open
+
+- **Win target** for a reasonable player on a section. Not given yet; the kill gate
+  reports rates without judging them against a target.
 
 ## Sources
 

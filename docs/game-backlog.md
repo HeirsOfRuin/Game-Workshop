@@ -42,7 +42,8 @@ process.
   its own rules → hold soil and water until the system survives a drought or fire unaided.
   Kill-gate question: does each kind of ruin demand a different first move, or is there one
   recipe (grass, shrub, tree) that solves every map? Nearest existing game: Terra Nil (2023).
-  Spec written 2026-12-19, awaiting approval: `docs/regrowth-spec.md`.
+  Spec approved 2026-12-19 (`docs/regrowth-spec.md`). Kill gate run, two rounds, not passed yet:
+  Ash works, Dust does not need its own plan (`docs/regrowth-killgate.md`, `prototypes/regrowth/`).
 
 ## 3. The design filter
 
