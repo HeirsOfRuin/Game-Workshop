@@ -36,6 +36,13 @@ across. Anything raised in chat and not scaffolded into a repo left no trace.
 Append a two-line entry when one comes up — name, core loop. That is the whole
 process.
 
+- **Regrowth** (working title, raised 2026-12-19). You are nature, restoring large maps
+  each ruined a different way. Core loop: each season, steer limited weather (rain moved,
+  not made; wind that spreads seed and fire alike) and seed pioneers → succession runs on
+  its own rules → hold soil and water until the system survives a drought or fire unaided.
+  Kill-gate question: does each kind of ruin demand a different first move, or is there one
+  recipe (grass, shrub, tree) that solves every map? Nearest existing game: Terra Nil (2023).
+
 ## 3. The design filter
 
 Anything on the candidate list has to clear the constraints the existing builds
