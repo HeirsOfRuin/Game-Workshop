@@ -42,10 +42,9 @@ process.
   its own rules → hold soil and water until the system survives a drought or fire unaided.
   Kill-gate question: does each kind of ruin demand a different first move, or is there one
   recipe (grass, shrub, tree) that solves every map? Nearest existing game: Terra Nil (2023).
-  Spec approved 2026-12-19 (`docs/regrowth-spec.md`). Kill gate passed 2026-12-19 in round 3,
-  and again in round 4 on a 50-year, two-turns-a-year timeline: each section needs its own plan
-  (`docs/regrowth-killgate.md`, `prototypes/regrowth/`). Biome victories framed, not approved
-  (`docs/regrowth-FRAME-biomes.md`). Waits on the frame's decisions and a win target.
+  Spec approved 2026-12-19; kill gate passed in rounds 3 and 4. Moved 2026-12-19 to its own
+  repo, HeirsOfRuin/regrowth (spec, kill gate, biome frame and the kill-gate model), where
+  round 5 (biome victories) is under way.
 
 ## 3. The design filter
 
