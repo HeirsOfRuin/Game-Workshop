@@ -281,7 +281,10 @@ export function step(w, act) {
   //    itself, and (round 3) a share can be held back to fall next season.
   let total = cl.rain[s] * yw.rainMult + w.held;
   w.held = 0;
-  if (act?.rain?.hold && T.holdMax > 0) {
+  // Two turns a year (round 4): a turn's orders cover two seasons. Rain held back
+  // in the first season falls in the second; seed is laid once, at the start.
+  const first = s % 2 === 0;
+  if (first && act?.rain?.hold && T.holdMax > 0) {
     const h = clamp(act.rain.hold, 0, T.holdMax);
     w.held = total * h; total -= w.held;
   }
@@ -354,12 +357,15 @@ export function step(w, act) {
     const ground = clamp(c.G[i] + c.F[i]);
     const erod = w.sec.soil.erod * (1 - 0.6 * w.st[i] * T.structure);
     const wp = clamp(0.9 * ground + 0.3 * c.S[i] + 0.3 * (c.P[i] + c.L[i]), 0, 0.98);
-    const ew = T.waterErosion ? T.kw * qs[i] * w.slope[i] * erod * (1 - wp) : 0;
+    // Cover cuts erosion steeply, not in a straight line (round 4). The field
+    // equations' cover factors, from memory and unchecked: water (RUSLE ground
+    // cover) about exp(-0.035 x cover %), wind (RWEQ flat cover) exp(-0.0438 x cover %).
+    const ew = T.waterErosion ? T.kw * qs[i] * w.slope[i] * erod * Math.exp(-3.5 * wp) : 0;
     // The surface dries with the season's demand, whatever the subsoil holds.
     const dry = 1 - clamp(w.wet[i]);
     const gp = clamp(c.G[i] + 0.7 * c.F[i] + 0.4 * c.S[i] + 0.3 * w.fuel[i]);
     const ex = Math.max(0, weff[i] - w.sec.soil.windTh);
-    const ea = T.windErosion && s !== 3 ? T.ka * ex * ex * dry * (1 - gp) * erod : 0;
+    const ea = T.windErosion && s !== 3 ? T.ka * ex * ex * dry * Math.exp(-4.4 * gp) * erod : 0;
     windLoss[i] = ea;
     const loss = Math.min(Math.max(0, w.soil[i]), ew + ea);
     w.soil[i] -= loss;
@@ -388,7 +394,7 @@ export function step(w, act) {
   // Player-placed seed joins the seed bank before seedlings take.
   // A blob ({x, y}) or, from round 3, a line ({x1, y1, x2, y2}): same seed, spread
   // along the line about 60 m either side.
-  if (act?.seed && T.handSeed > 0) {
+  if (first && act?.seed && T.handSeed > 0) {
     const g = act.seed.g, sd = act.seed, line = T.lineSeed && sd.x1 !== undefined, wt = new Float64Array(w.N);
     const sg = line ? 60 : T.handSigma;
     let sum = 0;
@@ -457,7 +463,7 @@ export function step(w, act) {
     const local = spread(w, made, sigma, drift * wind.ux, drift * wind.uy, edge);
     for (let i = 0; i < N; i++) sb[i] += local[i] * (1 - birdShare);
     if (birdShare > 0) {
-      const pool = spread(w, made, 400, 0, 0, null);
+      const pool = spread(w, made, T.birdSigma, 0, 0, null);
       const perch = new Float64Array(N);
       for (let i = 0; i < N; i++) perch[i] = T.perch ? clamp(c.S[i] + c.P[i] + c.L[i]) + 0.1 : 1;
       const pm = mean(perch);
@@ -634,13 +640,16 @@ export function digest(w) {
 export function play(sectionId, seed, policy, { dx = 100, tuning = {}, trace = null } = {}) {
   const w = createWorld(sectionId, seed, dx, tuning);
   let guard = 0;
+  let act = null;
   while (!w.over) {
     const before = w.t;
-    const act = inTrial(w) ? null : policy(w);
+    // Two turns a year: orders are given at spring and at autumn and stand for
+    // the season after.
+    if (w.season % 2 === 0) act = inTrial(w) ? null : policy(w);
     step(w, act);
     if (trace) trace(w, act);
     if (w.t !== before + 1) throw new Error('season did not advance');
-    if (++guard > 400) throw new Error('run did not end');
+    if (++guard > 1000) throw new Error('run did not end');
   }
   return w;
 }

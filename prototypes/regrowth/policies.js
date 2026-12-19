@@ -50,15 +50,19 @@ function bestGroup(w, k, allowed = GROUPS) {
 }
 
 const meanOf = (a) => a.reduce((s, v) => s + v, 0) / a.length;
-const growing = (w) => w.season !== 3;
+// Two turns a year (round 4): a policy is asked at the start of the growing half
+// (spring and summer) and of the resting half (autumn and winter).
+const growing = () => true;
+const growHalf = (w) => w.season === 0;
 
 export const POLICIES = {
   nature: () => null,
 
   // Ground cover, then shrubs, then trees, aimed at the biggest bare stretch.
+  // Stages stretched with the 50-year timeline: ground to year 10, shrubs to 23.
   recipe(w) {
     const p = barePoint(w);
-    const g = w.year <= 3 ? 'G' : w.year <= 7 ? 'S' : (w.season % 2 ? 'L' : 'P');
+    const g = w.year <= 10 ? 'G' : w.year <= 23 ? 'S' : (w.year % 2 ? 'L' : 'P');
     return { rain: { x: p.x, y: p.y, r: 600, k: 0.3 }, wind: { turn: 0 },
       seed: growing(w) ? { g, ...p } : null, call: null };
   },
@@ -79,10 +83,10 @@ export const POLICIES = {
       seed: g && growing(w) ? { g, x: p.x, y: p.y } : null, call: null };
   },
 
-  // Trees from season one: pioneers, then long-lived trees from year 4.
+  // Trees from the first turn: pioneers, then long-lived trees too from year 12.
   treesFirst(w) {
     const p = barePoint(w);
-    const g = w.year >= 4 && w.season % 2 ? 'L' : 'P';
+    const g = w.year >= 12 && w.year % 2 ? 'L' : 'P';
     return { rain: { x: p.x, y: p.y, r: 600, k: 0.3 }, wind: { turn: 0 },
       seed: growing(w) ? { g, ...p } : null, call: null };
   },
@@ -116,11 +120,13 @@ function reasonedAsh(w) {
   const nitHere = w.nit[front.k];
   let seed = null;
   if (growing(w)) {
-    if (w.year <= 2) seed = { g: 'F', x: risk.x, y: risk.y };
+    if (w.year <= 3) seed = { g: 'F', x: risk.x, y: risk.y };
     else {
-      // Spring from year 4: pioneer trees wherever they would take at the front.
-      const treesNow = w.year >= 4 && w.season === 0 && suitability(w, 'P', front.k).est > 0.3;
-      const order = nitHere < 0.15 ? ['F'] : treesNow ? ['P'] : w.season === 2 ? ['S', 'G'] : ['G', 'S', 'F'];
+      // Growing half from year 4: pioneer trees wherever they would take at the
+      // front; from year 12, long-lived trees in alternate years where they would.
+      const longNow = w.year >= 12 && w.year % 2 === 0 && growHalf(w) && suitability(w, 'L', front.k).est > 0.3;
+      const treesNow = w.year >= 4 && growHalf(w) && suitability(w, 'P', front.k).est > 0.3;
+      const order = nitHere < 0.15 ? ['F'] : longNow ? ['L'] : treesNow ? ['P'] : !growHalf(w) ? ['S', 'G'] : ['G', 'S', 'F'];
       const g = bestGroup(w, front.k, order) || 'F';
       seed = { g, x: g === 'F' ? risk.x : front.x, y: g === 'F' ? risk.y : front.y };
     }
@@ -136,9 +142,8 @@ function reasonedAsh(w) {
   // dry summer. Pulling rain onto bare ground or the front in other seasons lost
   // ground in every test. Calm the front in summer (it dries and burns).
   const gentle = gentlePoint(w);
-  const rain = w.season === 2 ? { x: gentle.x, y: gentle.y, r: 500, k: 0.5 }
-    : w.season === 0 ? { x: 0, y: 0, k: 0, hold: 0.3 } : null;
-  const wind = { turn: 0, calm: w.season === 1 ? { x: front.x, y: front.y, r: 700, k: 0.4 } : null };
+  const rain = !growHalf(w) ? { x: gentle.x, y: gentle.y, r: 500, k: 0.5 } : { x: 0, y: 0, k: 0, hold: 0.3 };
+  const wind = { turn: 0, calm: growHalf(w) ? { x: front.x, y: front.y, r: 700, k: 0.4 } : null };
   return { rain, wind, seed, call };
 }
 
@@ -166,9 +171,9 @@ function reasonedDust(w) {
   const treeBelt = BELTS.find((x) => beltCover(w, x, 'S') >= 0.25 && beltCover(w, x + 60, 'P') < 0.15);
   const line = (x, g) => ({ g, x1: x, y1: 100, x2: x, y2: H - 100 });
   let seed = null;
-  if (w.season === 0) seed = w.year >= 3 && treeBelt !== undefined ? line(treeBelt + 60, 'P') : line(cur, 'S');
-  else if (w.season === 2) seed = line(cur, 'S');
-  else if (w.season === 1) { const lee = barePoint(w); seed = { g: 'G', x: lee.x, y: lee.y }; }
+  if (growHalf(w)) seed = w.year >= 3 && treeBelt !== undefined ? line(treeBelt + 60, 'P') : line(cur, 'S');
+  else if (beltCover(w, cur, 'S') < 0.25) seed = line(cur, 'S');
+  else { const lee = barePoint(w); seed = { g: 'G', x: lee.x, y: lee.y }; }
   let call = null;
   const meanS = meanOf(Array.from(w.cover.S));
   if (a.pol < 0.3) call = { a: 'pol' };
@@ -176,7 +181,7 @@ function reasonedDust(w) {
   else if (w.year >= 5 && a.grz < 0.3) call = { a: 'grz' };
   else if (a.grz > 0.2 && a.prd < 0.3) call = { a: 'prd' };
   return {
-    rain: { x: cur, y: H / 2, r: 600, k: w.season === 1 ? 0.3 : 0, hold: w.season === 0 ? 0.3 : 0 },
+    rain: { x: cur, y: H / 2, r: 600, k: 0, hold: growHalf(w) ? 0.3 : 0 },
     // No calm: on Dust, wind pushed off one belt erodes the open ground more than
     // the calm saves (measured, round 3).
     wind: { turn: 0 },

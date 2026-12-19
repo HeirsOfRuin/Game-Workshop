@@ -1,4 +1,5 @@
-// Regrowth kill gate: what is each power worth? node ablate.mjs [runs=200]
+// Regrowth kill gate: what is each power worth?
+// node ablate.mjs [runs=200] [sections=ash,dust]
 // The reasoned policy with one power taken away, same seeds. Shows the restored
 // rate and the paired change in end cover. An ablation locates; it does not
 // attribute: a power can be worth little alone and much with another.
@@ -19,7 +20,7 @@ const variants = {
   'seed in patches, not lines': (a) => a && { ...a, seed: a.seed && a.seed.x1 !== undefined ? { g: a.seed.g, x: (a.seed.x1 + a.seed.x2) / 2, y: (a.seed.y1 + a.seed.y2) / 2 } : a.seed },
   'no powers': () => null,
 };
-for (const sec of ['ash', 'dust']) {
+for (const sec of (process.argv[3] ?? 'ash,dust').split(',')) {
   console.log(`\n## ${sec.toUpperCase()}: reasoned policy, ${runs} seeds\n`);
   console.log('| Variant | Restored | Failed | End cover vs all powers (paired) |');
   console.log('|---|---|---|---|');

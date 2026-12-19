@@ -7,8 +7,10 @@ export const GROUPS = ['G', 'F', 'S', 'P', 'L'];
 export const ANIMALS = ['pol', 'brd', 'grz', 'prd'];
 export const SEASONS = ['spring', 'summer', 'autumn', 'winter'];
 
-// Distances are compressed: real succession takes decades, a section takes about
-// 15 years, so seed travels several times its real distance in a season.
+// Distances are compressed: real succession takes decades longer than a section.
+// Round 4 (50-year sections, from 15): spread per season divided by 1.8, the
+// square root of the 3.3-fold longer run, so seed covers the same ground over a
+// section as before while every per-season rate (growth, erosion, soil) is unchanged.
 // Per group. layer: which share of space it competes for.
 // r: growth per season at full suitability. mort: background death per season.
 // est: share of arriving seed that takes, at full suitability.
@@ -18,19 +20,19 @@ export const SEASONS = ['spring', 'summer', 'autumn', 'winter'];
 // droughtSens, polDep (share of seed that needs pollinators), bird (share birds carry).
 export const GP = {
   G: { name: 'ground cover', layer: 'ground', r: 0.8, mort: 0.03, est: 0.6,
-    fec: [0, 1.0, 0.3, 0], sigma0: 100, sigmaW: 10, drift: 12,
+    fec: [0, 1.0, 0.3, 0], sigma0: 55, sigmaW: 5.5, drift: 6.5,
     soilNeed: 3, nitNeed: 0.25, wMin: 0.1, wOpt: 0.55, droughtSens: 0.25, polDep: 0.2, bird: 0.05 },
   F: { name: 'nitrogen-fixers', layer: 'ground', r: 0.9, mort: 0.12, est: 0.8,
-    fec: [0, 1.2, 0.2, 0], sigma0: 80, sigmaW: 2, drift: 0,
+    fec: [0, 1.2, 0.2, 0], sigma0: 45, sigmaW: 1.1, drift: 0,
     soilNeed: 1, nitNeed: 0, wMin: 0.1, wOpt: 0.5, droughtSens: 0.6, polDep: 0.7, bird: 0 },
   S: { name: 'shrubs', layer: 'shrub', r: 0.5, mort: 0.03, est: 0.45,
-    fec: [0, 0, 0.6, 0], sigma0: 70, sigmaW: 2, drift: 0,
+    fec: [0, 0, 0.6, 0], sigma0: 40, sigmaW: 1.1, drift: 0,
     soilNeed: 5, nitNeed: 0.2, wMin: 0.1, wOpt: 0.5, droughtSens: 0.25, polDep: 0.6, bird: 0.6 },
   P: { name: 'pioneer trees', layer: 'canopy', r: 0.3, mort: 0.04, est: 0.25,
-    fec: [0.4, 0.2, 0.3, 0], sigma0: 200, sigmaW: 25, drift: 40,
+    fec: [0.4, 0.2, 0.3, 0], sigma0: 110, sigmaW: 14, drift: 22,
     soilNeed: 10, nitNeed: 0.2, wMin: 0.35, wOpt: 1.0, droughtSens: 1.0, polDep: 0, bird: 0.1 },
   L: { name: 'long-lived trees', layer: 'canopy', r: 0.1, mort: 0.01, est: 0.15,
-    fec: [0, 0, 0.25, 0], sigma0: 50, sigmaW: 0, drift: 0,
+    fec: [0, 0, 0.25, 0], sigma0: 28, sigmaW: 0, drift: 0,
     soilNeed: 20, nitNeed: 0.35, wMin: 0.3, wOpt: 0.9, droughtSens: 0.7, polDep: 0.4, bird: 0.5 },
 };
 
@@ -96,13 +98,14 @@ export const DEFAULT_TUNING = {
   shade: 1, nitrogen: 1, structure: 1, fungi: 1, fire: 1, shelter: 1, snow: 1,
   grazing: 1, perch: 1, pollination: 1, birds: 1, edgeSeed: 1, windErosion: 1,
   waterErosion: 1, drought: 1, lineSeed: 1, callOnly: 1,
-  // Power sizes. calmMax and holdMax arrived in round 3.
-  rainPullMax: 0.5, handSeed: 60000, handSigma: 200, calmMax: 0.4, holdMax: 0.3,
+  // Power sizes. calmMax and holdMax arrived in round 3. handSeed is per turn:
+  // round 4's two turns a year carry the same seed a year as round 3's three.
+  rainPullMax: 0.5, handSeed: 90000, birdSigma: 220, handSigma: 200, calmMax: 0.4, holdMax: 0.3,
   // Calibration.
-  kw: 0.008, ka: 0.1, lostAt: 2, bedrockShare: 0.25,
+  kw: 0.008, ka: 0.2, lostAt: 2, bedrockShare: 0.25,
 };
 
 // The Trial and the judgement.
-export const TRIAL = { yearMin: 11, yearMax: 13, recoveryYears: 2, rainMult: 0.35, petMult: 1.2, windMult: 1.2 };
+export const TRIAL = { yearMin: 46, yearMax: 48, recoveryYears: 2, rainMult: 0.35, petMult: 1.2, windMult: 1.2 };
 // groups and holdGroups are shares of the section's healthy list, rounded up.
 export const JUDGE = { cover: 0.5, lostMax: 0.1, groups: 0.6, holdCover: 0.35, holdLost: 0.25, holdGroups: 0.4 };

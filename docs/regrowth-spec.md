@@ -15,7 +15,7 @@ structure, plants can add water retention and top soil retention, etc."
 You are nature, after people have gone or stepped back. One large world map is
 divided into **sections**, each ruined in a different real way. You restore one
 section at a time, and a restored section feeds seed and animals into the ones
-beside it. Real recoveries take decades; a section here runs about 15 years.
+beside it. Real recoveries take decades; a section here runs 50 years, two turns a year.
 
 | Section | Modelled on | What must be answered first |
 |---|---|---|
@@ -71,17 +71,22 @@ Topsoil goes up slowly and comes down fast. That difference drives the whole gam
 | Predators (wolves) | Keep grazers moving off streams and young stands | Grazers | Come only once grazers are there |
 | Soil life (fungi, worms) | Soil structure; trees need it | Organic matter | Slow to arrive, quick to die in fire |
 
-## Core loop (one turn is one season)
+## Core loop (one turn is half a year)
 
-1. **The season arrives with its weather:** a fixed amount of rain and wind for
-   this section, drawn from its climate. You see it before you act.
+Two turns a year: the **growing half** (spring and summer) and the **resting
+half** (autumn and winter). The rules still run season by season underneath; a
+turn's orders stand for both of its seasons. 100 turns a section.
+
+1. **The half-year arrives with its weather:** a fixed amount of rain and wind
+   for this section, drawn from its climate. You see it before you act.
 2. **You steer it.** Brush where the rain falls (it is moved, not made: all of it
-   lands somewhere), and hold part of it back to fall next season. Turn the wind,
+   lands somewhere), and hold part of the first season's rain back to fall in the
+   second (spring's for summer, autumn's for winter). Turn the wind,
    or calm it in one place (it is steered, not made: the rest of the section gets
-   it stronger). Spend the season's seed in a patch or along a line. Call animals
+   it stronger). Spend the turn's seed in a patch or along a line. Call animals
    toward habitat that can hold them; predators and long-distance seed birds come
    only when called.
-3. **The season runs.** Water soaks in or runs off, soil builds or washes away,
+3. **The two seasons run.** Water soaks in or runs off, soil builds or washes away,
    seed spreads, plants grow or die, animals move, fire may start.
 4. **The land reports.** What spread, what died and why, soil gained and lost.
    Every loss names its cause and the lever that would have changed it
@@ -143,7 +148,7 @@ wins both kill-gate sections, the design is wrong.
 
 ## Kill gate (measured before any screen exists)
 
-A numbers-only simulation of Ash and Dust, about 15 years of seasons each, with
+A numbers-only simulation of Ash and Dust, 50 years at two turns a year, with
 fixed policies over 200 seeds each:
 
 | Policy | What it does |
@@ -152,7 +157,7 @@ fixed policies over 200 seeds each:
 | The recipe | Ground cover, then shrubs, then trees, everywhere |
 | Hold the front | All rain on established growth |
 | Reach the frontier | All rain on bare ground |
-| Trees first | Seed spent on trees from season one |
+| Trees first | Seed spent on trees from the first turn |
 | Animals first | Call animals as early as habitat allows |
 | Reasoned | A sensible mixed policy written for each section |
 
@@ -189,6 +194,7 @@ good, and a Trial that can be failed.
 |---|---|
 | 2026-12-19 | **Approved; turns are seasons; no human fixes; the name is Regrowth.** The author: "Season turns, no liming, then run the kill gate. I like the name." So the Barrens are answered by tolerant pioneers and slow leaching only. |
 | 2026-12-19 | **Kill gate round 3 takes every recommendation** (`docs/regrowth-killgate.md`). The author: "Go with recommendations and continue." Wind is steered, not made (calming one place strengthens another); seed can be laid along a line; prairie shrubs hardier and faster, shelter reaching 10 to 20 heights downwind; rain can also be held back one season; predators and long-distance seed birds come only when called; Ash's erosion grid bias fixed. What a restored prairie must hold is unchanged (no recommendation was made). |
+| 2026-12-19 | **Two turns a year, over 50 years** (was one turn a season, about 15 years). The author: "Let's change the timeline to 2 turns a year, over 50 years." A turn is the growing half or the resting half; 100 turns a section; the Trial falls in years 46 to 48. Seed spread per season is cut by 1.8 (the square root of the longer run) so it covers the same ground over a section; per-season rates are unchanged. Re-measured as kill-gate round 4. |
 
 ## Still open
 
