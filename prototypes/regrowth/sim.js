@@ -145,7 +145,7 @@ export function createWorld(sectionId, seed, dx = 100, tuning = {}) {
     cover: {}, seedbank: {},
     eroded: f(), erodedSum: f(), burned: f(), shelter: f(), wet: f(), press: f(),
     animals: { ...st.animals },
-    year: 1, season: 0, t: 0,
+    year: 1, season: 0, t: 0, held: 0,
     over: false, result: null, log: [], fires: 0, burnedTotal: 0,
   };
   for (const g of GROUPS) { w.cover[g] = f(); w.seedbank[g] = f(); }
@@ -222,11 +222,23 @@ function seasonWind(w, act, yearW) {
   const cl = w.sec.climate;
   let speed = cl.wind[w.season] * yearW.windMult;
   let dir = cl.windDir;
-  if (act?.wind) {
-    speed *= [0.7, 1, 1.3][act.wind.band ?? 1];
-    dir += (Math.PI / 4) * clamp(act.wind.turn ?? 0, -1, 1);
-  }
+  if (act?.wind) dir += (Math.PI / 4) * clamp(act.wind.turn ?? 0, -1, 1);
   return { speed, ux: Math.cos(dir), uy: Math.sin(dir) };
+}
+
+// Wind is steered, not made (round 3): calming one place strengthens the rest so
+// the section's mean speed is unchanged. speed_i = W (1 - k (u_i - mean u)), with
+// u a 0..1 bump at the brush: a wide brush calms little, a narrow one calms a spot.
+function windField(w, act, wind) {
+  const N = w.N, f = new Float64Array(N).fill(wind.speed);
+  const cb = act?.wind?.calm;
+  if (!cb || !(w.T.calmMax > 0)) return f;
+  const k = clamp(cb.k ?? 0.3, 0, w.T.calmMax), r = cb.r ?? 600;
+  const u = new Float64Array(N);
+  for (let i = 0; i < N; i++) u[i] = Math.exp(-((w.X[i] - cb.x) ** 2 + (w.Y[i] - cb.y) ** 2) / (2 * r * r));
+  const m = mean(u);
+  for (let i = 0; i < N; i++) f[i] = wind.speed * (1 - k * (u[i] - m));
+  return f;
 }
 
 function yearWeather(w) {
@@ -265,8 +277,14 @@ export function step(w, act) {
   if (trialYear) { yw.rainMult *= TRIAL.rainMult; yw.windMult *= TRIAL.windMult; yw.petMult *= TRIAL.petMult; }
   const wind = seasonWind(w, act, yw);
 
-  // 1. Rain: moved, not made. The brush pulls a share of the section's rain to itself.
-  const total = cl.rain[s] * yw.rainMult;
+  // 1. Rain: moved, not made. The brush pulls a share of the section's rain to
+  //    itself, and (round 3) a share can be held back to fall next season.
+  let total = cl.rain[s] * yw.rainMult + w.held;
+  w.held = 0;
+  if (act?.rain?.hold && T.holdMax > 0) {
+    const h = clamp(act.rain.hold, 0, T.holdMax);
+    w.held = total * h; total -= w.held;
+  }
   const rain = new Float64Array(N).fill(total);
   if (act?.rain && T.rainPullMax > 0) {
     const k = clamp(act.rain.k ?? 0.3, 0, T.rainPullMax), r = act.rain.r ?? 600;
@@ -276,15 +294,18 @@ export function step(w, act) {
     if (m > 0) for (let i = 0; i < N; i++) rain[i] = total * ((1 - k) + k * wt[i] / m);
   }
 
-  // 2. Shelter: windbreaks protect the ground downwind of them.
-  const wb = new Float64Array(N);
-  for (let i = 0; i < N; i++) wb[i] = clamp(0.5 * c.S[i] + 0.9 * c.P[i] + 1.0 * c.L[i]);
-  const up = T.shelter ? spread(w, wb, 100, 120 * wind.ux, 120 * wind.uy) : new Float64Array(N);
+  // 2. Shelter: a windbreak protects 10 to 20 times its height downwind (round 3):
+  //    shrubs (about 3 m) some 50 m, pioneer trees (12 m) some 180 m, long-lived
+  //    trees (20 m) some 300 m.
+  const windF = windField(w, act, wind);
   const weff = new Float64Array(N);
-  for (let i = 0; i < N; i++) {
-    w.shelter[i] = T.shelter ? clamp(0.9 * up[i] + 0.5 * (c.S[i] + c.P[i] + c.L[i])) : 0;
-    weff[i] = wind.speed * (1 - 0.65 * w.shelter[i]);
-  }
+  if (T.shelter) {
+    const sh = spread(w, c.S, 40, 45 * wind.ux, 45 * wind.uy);
+    const pt = spread(w, c.P, 100, 180 * wind.ux, 180 * wind.uy);
+    const lt = spread(w, c.L, 150, 300 * wind.ux, 300 * wind.uy);
+    for (let i = 0; i < N; i++) w.shelter[i] = clamp(0.8 * sh[i] + 1.0 * pt[i] + 1.0 * lt[i] + 0.4 * (c.S[i] + c.P[i] + c.L[i]));
+  } else w.shelter.fill(0);
+  for (let i = 0; i < N; i++) weff[i] = windF[i] * (1 - 0.65 * w.shelter[i]);
 
   // 3. Water. Winter falls partly as snow, which drifts into shelter and melts in spring.
   const input = new Float64Array(N);
@@ -323,6 +344,9 @@ export function step(w, act) {
     for (let n = 0; n < to.length; n++) vol[to[n]] += out * fw[n];
   }
 
+  // Flow is smoothed over 75 m before it cuts, so a channel is as wide at any grid
+  // spacing (round 3: at 50 m, Ash lost 1 to 2% less ground than at 100 m).
+  const qs = spread(w, q, 75);
   // 4. Erosion. Water: runoff times slope, held back by ground cover and roots.
   //    Wind: above a threshold speed on dry, bare ground.
   const windLoss = new Float64Array(N);
@@ -330,7 +354,7 @@ export function step(w, act) {
     const ground = clamp(c.G[i] + c.F[i]);
     const erod = w.sec.soil.erod * (1 - 0.6 * w.st[i] * T.structure);
     const wp = clamp(0.9 * ground + 0.3 * c.S[i] + 0.3 * (c.P[i] + c.L[i]), 0, 0.98);
-    const ew = T.waterErosion ? T.kw * q[i] * w.slope[i] * erod * (1 - wp) : 0;
+    const ew = T.waterErosion ? T.kw * qs[i] * w.slope[i] * erod * (1 - wp) : 0;
     // The surface dries with the season's demand, whatever the subsoil holds.
     const dry = 1 - clamp(w.wet[i]);
     const gp = clamp(c.G[i] + 0.7 * c.F[i] + 0.4 * c.S[i] + 0.3 * w.fuel[i]);
@@ -362,10 +386,24 @@ export function step(w, act) {
   const grazeOn = T.grazing ? 1 : 0;
   const forage = mean(c.G) + 0.5 * mean(c.F) + 0.3 * mean(c.S);
   // Player-placed seed joins the seed bank before seedlings take.
+  // A blob ({x, y}) or, from round 3, a line ({x1, y1, x2, y2}): same seed, spread
+  // along the line about 60 m either side.
   if (act?.seed && T.handSeed > 0) {
-    const g = act.seed.g, sg = T.handSigma, wt = new Float64Array(w.N);
+    const g = act.seed.g, sd = act.seed, line = T.lineSeed && sd.x1 !== undefined, wt = new Float64Array(w.N);
+    const sg = line ? 60 : T.handSigma;
     let sum = 0;
-    for (let i = 0; i < N; i++) { wt[i] = Math.exp(-((w.X[i] - act.seed.x) ** 2 + (w.Y[i] - act.seed.y) ** 2) / (2 * sg * sg)); sum += wt[i]; }
+    for (let i = 0; i < N; i++) {
+      let d2;
+      if (line) {
+        const vx = sd.x2 - sd.x1, vy = sd.y2 - sd.y1, L2 = vx * vx + vy * vy || 1;
+        const t = clamp(((w.X[i] - sd.x1) * vx + (w.Y[i] - sd.y1) * vy) / L2);
+        d2 = (w.X[i] - sd.x1 - t * vx) ** 2 + (w.Y[i] - sd.y1 - t * vy) ** 2;
+      } else {
+        const cx = sd.x ?? (sd.x1 + sd.x2) / 2, cy = sd.y ?? (sd.y1 + sd.y2) / 2;
+        d2 = (w.X[i] - cx) ** 2 + (w.Y[i] - cy) ** 2;
+      }
+      wt[i] = Math.exp(-d2 / (2 * sg * sg)); sum += wt[i];
+    }
     for (let i = 0; i < N; i++) w.seedbank[g][i] += T.handSeed * wt[i] / (sum * w.A);
   }
   for (let i = 0; i < N; i++) {
@@ -487,7 +525,9 @@ function stepAnimals(w, act) {
     let x = a[k];
     if (K[k] > 0.01) {
       x += r[k] * x * (1 - x / K[k]);
-      if (K[k] > 0.05) x += 0.01 * (called ? 4 : 1) * K[k];
+      // Predators and long-distance seed birds come only when called (round 3).
+      const onlyCalled = w.T.callOnly && (k === 'prd' || k === 'brd');
+      if (K[k] > 0.05 && (!onlyCalled || called)) x += 0.01 * (called ? 4 : 1) * K[k];
     } else x *= 0.5;
     if (k === 'grz') x -= 0.25 * a.prd * x;
     a[k] = clamp(x);

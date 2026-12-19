@@ -8,7 +8,7 @@ import { noiseFloor, paired } from './stats.js';
 
 const load = (prefix) => {
   const res = {};
-  for (const f of readdirSync('out').filter((n) => n.startsWith(prefix) && n.endsWith('.json'))) {
+  for (const f of readdirSync('out').filter((n) => n.startsWith(prefix) && n.endsWith('.json')).sort()) {
     const j = JSON.parse(readFileSync(`out/${f}`, 'utf8'));
     for (const [sec, pols] of Object.entries(j.results)) Object.assign(res[sec] ??= {}, pols);
   }

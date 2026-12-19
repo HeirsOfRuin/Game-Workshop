@@ -14,6 +14,9 @@ const variants = {
   'no wind': (a) => a && { ...a, wind: null },
   'no seed': (a) => a && { ...a, seed: null },
   'no call': (a) => a && { ...a, call: null },
+  'no holding rain back': (a) => a && { ...a, rain: a.rain && { ...a.rain, hold: 0 } },
+  'no calming wind': (a) => a && { ...a, wind: a.wind && { ...a.wind, calm: null } },
+  'seed in patches, not lines': (a) => a && { ...a, seed: a.seed && a.seed.x1 !== undefined ? { g: a.seed.g, x: (a.seed.x1 + a.seed.x2) / 2, y: (a.seed.y1 + a.seed.y2) / 2 } : a.seed },
   'no powers': () => null,
 };
 for (const sec of ['ash', 'dust']) {

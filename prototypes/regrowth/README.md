@@ -15,11 +15,12 @@ Node 18 or later, no dependencies.
 
 | Command | What it answers | Time (one core) |
 |---|---|---|
-| `node gate.mjs [runs] [dx]` | The gate tables: grades per policy, how runs failed, end-state axes, best policy seed by seed | ~10 min at 200 seeds, 100 m |
-| `node gate.mjs 200 50 --out out/fine.json` | The same at 50 m spacing | ~1 hour |
+| `node gate.mjs [runs] [dx]` | The gate tables: grades per policy, how runs failed, end-state axes, best policy seed by seed | ~15 min at 200 seeds, 100 m |
+| `node gate.mjs 200 50 --out out/fine.json` | The same at 50 m spacing | ~1.5 hours |
+| `node report.mjs [prefix]` | Prints the gate tables from saved runs in `out/`, merging files that share a prefix | seconds |
 | `node resolution.mjs` | Whether halving the grid spacing moves any result beyond noise | seconds (reads `out/`) |
-| `node inert.mjs` | Determinism, and whether every rule and power changes the end state | ~20 s |
-| `node ablate.mjs [runs]` | What each power is worth to the reasoned policy | ~5 min |
+| `node inert.mjs` | Determinism, and whether every rule and power changes the end state | ~30 s |
+| `node ablate.mjs [runs]` | What each power is worth to the reasoned policy | ~10 min |
 | `node trace.mjs <ash\|dust> <policy> <seed> [dx]` | One run as a yearly chronicle | instant |
 
 Options for `gate.mjs`: `--sections ash,dust`, `--policies a,b`, `--tuning '{"ka":0.13}'`,
@@ -33,6 +34,14 @@ Options for `gate.mjs`: `--sections ash,dust`, `--policies a,b`, `--tuning '{"ka
 | `sim.js` | The rules: one season a step, and the judgement at the end. |
 | `policies.js` | The fixed policies. They read the same suitability function the rules use. |
 | `rng.js`, `stats.js` | Copied unchanged from the workshop kit (`skills/game-scaffold`, `skills/game-measure`). |
+
+## The powers (as of round 3)
+
+Each season a policy may: pull a share of the rain to a brush and hold up to 30%
+back for next season; turn the wind up to 45° and calm it at a brush (the rest
+of the section gets it stronger, mean speed unchanged); lay the season's seed in
+a patch or along a line; call one animal (predators and long-distance seed birds
+come only when called).
 
 ## How the land stays continuous
 

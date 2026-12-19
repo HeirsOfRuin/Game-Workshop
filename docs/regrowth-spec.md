@@ -76,8 +76,11 @@ Topsoil goes up slowly and comes down fast. That difference drives the whole gam
 1. **The season arrives with its weather:** a fixed amount of rain and wind for
    this section, drawn from its climate. You see it before you act.
 2. **You steer it.** Brush where the rain falls (it is moved, not made: all of it
-   lands somewhere). Aim the wind. Spend the season's seed. Call animals toward
-   habitat that can hold them.
+   lands somewhere), and hold part of it back to fall next season. Turn the wind,
+   or calm it in one place (it is steered, not made: the rest of the section gets
+   it stronger). Spend the season's seed in a patch or along a line. Call animals
+   toward habitat that can hold them; predators and long-distance seed birds come
+   only when called.
 3. **The season runs.** Water soaks in or runs off, soil builds or washes away,
    seed spreads, plants grow or die, animals move, fire may start.
 4. **The land reports.** What spread, what died and why, soil gained and lost.
@@ -185,6 +188,7 @@ good, and a Trial that can be failed.
 | Date | Decision |
 |---|---|
 | 2026-12-19 | **Approved; turns are seasons; no human fixes; the name is Regrowth.** The author: "Season turns, no liming, then run the kill gate. I like the name." So the Barrens are answered by tolerant pioneers and slow leaching only. |
+| 2026-12-19 | **Kill gate round 3 takes every recommendation** (`docs/regrowth-killgate.md`). The author: "Go with recommendations and continue." Wind is steered, not made (calming one place strengthens another); seed can be laid along a line; prairie shrubs hardier and faster, shelter reaching 10 to 20 heights downwind; rain can also be held back one season; predators and long-distance seed birds come only when called; Ash's erosion grid bias fixed. What a restored prairie must hold is unchanged (no recommendation was made). |
 
 ## Still open
 

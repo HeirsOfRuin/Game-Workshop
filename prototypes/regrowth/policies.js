@@ -59,7 +59,7 @@ export const POLICIES = {
   recipe(w) {
     const p = barePoint(w);
     const g = w.year <= 3 ? 'G' : w.year <= 7 ? 'S' : (w.season % 2 ? 'L' : 'P');
-    return { rain: { x: p.x, y: p.y, r: 600, k: 0.3 }, wind: { turn: 0, band: 1 },
+    return { rain: { x: p.x, y: p.y, r: 600, k: 0.3 }, wind: { turn: 0 },
       seed: growing(w) ? { g, ...p } : null, call: null };
   },
 
@@ -67,7 +67,7 @@ export const POLICIES = {
   holdFront(w) {
     const p = frontPoint(w);
     const g = bestGroup(w, p.k);
-    return { rain: { x: p.x, y: p.y, r: 500, k: 0.5 }, wind: { turn: 0, band: 1 },
+    return { rain: { x: p.x, y: p.y, r: 500, k: 0.5 }, wind: { turn: 0 },
       seed: g && growing(w) ? { g, x: p.x, y: p.y } : null, call: null };
   },
 
@@ -75,7 +75,7 @@ export const POLICIES = {
   frontier(w) {
     const p = riskPoint(w);
     const g = bestGroup(w, p.k);
-    return { rain: { x: p.x, y: p.y, r: 600, k: 0.5 }, wind: { turn: 0, band: 1 },
+    return { rain: { x: p.x, y: p.y, r: 600, k: 0.5 }, wind: { turn: 0 },
       seed: g && growing(w) ? { g, x: p.x, y: p.y } : null, call: null };
   },
 
@@ -83,7 +83,7 @@ export const POLICIES = {
   treesFirst(w) {
     const p = barePoint(w);
     const g = w.year >= 4 && w.season % 2 ? 'L' : 'P';
-    return { rain: { x: p.x, y: p.y, r: 600, k: 0.3 }, wind: { turn: 0, band: 1 },
+    return { rain: { x: p.x, y: p.y, r: 600, k: 0.3 }, wind: { turn: 0 },
       seed: growing(w) ? { g, ...p } : null, call: null };
   },
 
@@ -94,7 +94,7 @@ export const POLICIES = {
     let call = null;
     for (const k of ['pol', 'brd', 'grz', 'prd']) if (a[k] < 0.3) { call = { a: k, x: p.x, y: p.y }; break; }
     const g = bestGroup(w, p.k, ['G', 'F']);
-    return { rain: { x: p.x, y: p.y, r: 500, k: 0.3 }, wind: { turn: 0, band: 1 },
+    return { rain: { x: p.x, y: p.y, r: 500, k: 0.3 }, wind: { turn: 0 },
       seed: g && growing(w) ? { g, x: p.x, y: p.y } : null, call };
   },
 
@@ -131,33 +131,57 @@ function reasonedAsh(w) {
   else if (a.brd < 0.3) call = { a: 'brd' };
   else if (w.year >= 7 && a.grz < 0.3) call = { a: 'grz' };
   else if (a.grz > 0.2 && a.prd < 0.3) call = { a: 'prd' };
-  const band = w.season === 1 ? 0 : 1;
-  return { rain: { x: front.x, y: front.y, r: 700, k: 0.4 }, wind: { turn: 0, band }, seed, call };
+  // Rain (round 3, measured): in autumn, pull the downpour off the steep bare ash
+  // onto gentle ground that is already growing; in spring, hold some back for the
+  // dry summer. Pulling rain onto bare ground or the front in other seasons lost
+  // ground in every test. Calm the front in summer (it dries and burns).
+  const gentle = gentlePoint(w);
+  const rain = w.season === 2 ? { x: gentle.x, y: gentle.y, r: 500, k: 0.5 }
+    : w.season === 0 ? { x: 0, y: 0, k: 0, hold: 0.3 } : null;
+  const wind = { turn: 0, calm: w.season === 1 ? { x: front.x, y: front.y, r: 700, k: 0.4 } : null };
+  return { rain, wind, seed, call };
 }
 
-// Dust: wind first. Shrub belts across the wind on the upwind side, rain and snow
-// onto them; ground cover in their lee; calm the wind in the growing seasons;
-// grazers and predators before the Trial to keep fuel down.
-function reasonedDust(w) {
-  const a = w.animals;
-  // The upwind belt: the west third, at the stretch with least shelter.
+// Growing ground on the gentlest slope.
+function gentlePoint(w) {
   const s = new Float64Array(w.N);
-  for (let i = 0; i < w.N; i++) s[i] = isLost(w, i) ? 0 : (w.X[i] < w.sec.W * (0.15 + 0.08 * Math.min(w.year, 8)) ? 1 : 0) * (1 - w.shelter[i]);
-  const belt = argmax(w, spread(w, s, 300));
-  const lee = barePoint(w);
+  for (let i = 0; i < w.N; i++) s[i] = (w.cover.G[i] + w.cover.F[i]) * (1 - clamp(w.slope[i] * 3));
+  return argmax(w, s);
+}
+
+// Dust: wind first. Windbreaks laid as lines across the wind, upwind first, each
+// a shrub row with a row of pioneer trees in its lee once the shrubs hold; ground
+// cover in the shelter; spring rain held back for the summer; grazers and
+// predators to keep fuel off the belts.
+const BELTS = [400, 1100, 1800, 2500, 3200];
+function beltCover(w, x, g) {
+  let s = 0, n = 0;
+  for (let i = 0; i < w.N; i++) if (Math.abs(w.X[i] - x) <= 80) { s += w.cover[g][i]; n++; }
+  return n ? s / n : 0;
+}
+function reasonedDust(w) {
+  const a = w.animals, H = w.sec.H;
+  // Plant the weakest belt each time, so every belt gets a start early.
+  const cur = BELTS.reduce((b, x) => (beltCover(w, x, 'S') < beltCover(w, b, 'S') ? x : b), BELTS[0]);
+  const treeBelt = BELTS.find((x) => beltCover(w, x, 'S') >= 0.25 && beltCover(w, x + 60, 'P') < 0.15);
+  const line = (x, g) => ({ g, x1: x, y1: 100, x2: x, y2: H - 100 });
   let seed = null;
-  if (growing(w)) {
-    if (w.season === 2 || (w.year <= 3 && w.season === 0)) seed = { g: 'S', x: belt.x, y: belt.y };
-    else seed = { g: w.year >= 5 && w.season === 0 ? 'P' : 'G', x: w.year >= 5 && w.season === 0 ? belt.x : lee.x, y: w.year >= 5 && w.season === 0 ? belt.y : lee.y };
-  }
+  if (w.season === 0) seed = w.year >= 3 && treeBelt !== undefined ? line(treeBelt + 60, 'P') : line(cur, 'S');
+  else if (w.season === 2) seed = line(cur, 'S');
+  else if (w.season === 1) { const lee = barePoint(w); seed = { g: 'G', x: lee.x, y: lee.y }; }
   let call = null;
+  const meanS = meanOf(Array.from(w.cover.S));
   if (a.pol < 0.3) call = { a: 'pol' };
-  else if (w.year >= 4 && a.brd < 0.3) call = { a: 'brd' };
-  else if (w.year >= 6 && a.grz < 0.3) call = { a: 'grz' };
+  else if (meanS > 0.03 && a.brd < 0.3) call = { a: 'brd' };
+  else if (w.year >= 5 && a.grz < 0.3) call = { a: 'grz' };
   else if (a.grz > 0.2 && a.prd < 0.3) call = { a: 'prd' };
-  const band = w.season === 2 ? 1 : 0;
-  const target = w.season === 3 ? belt : (w.year <= 4 ? belt : lee);
-  return { rain: { x: target.x, y: target.y, r: 600, k: 0.5 }, wind: { turn: 0, band }, seed, call };
+  return {
+    rain: { x: cur, y: H / 2, r: 600, k: w.season === 1 ? 0.3 : 0, hold: w.season === 0 ? 0.3 : 0 },
+    // No calm: on Dust, wind pushed off one belt erodes the open ground more than
+    // the calm saves (measured, round 3).
+    wind: { turn: 0 },
+    seed, call,
+  };
 }
 
 export const POLICY_NOTES = {

@@ -27,6 +27,8 @@ const powers = {
   wind: (a) => a && { ...a, wind: null },
   seed: (a) => a && { ...a, seed: null },
   call: (a) => a && { ...a, call: null },
+  hold: (a) => a && { ...a, rain: a.rain && { ...a.rain, hold: 0 } },
+  calm: (a) => a && { ...a, wind: a.wind && { ...a.wind, calm: null } },
 };
 const rows = [];
 for (const k of switches) {
